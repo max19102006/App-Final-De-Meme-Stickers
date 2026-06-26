@@ -39,7 +39,7 @@ POST /api/ai/semantic-edit  (instruction = texte de la discussion)
         ↓
 Gemini génère une image humoristique adaptée
         ↓
-R�sultat affiché dans le CanvasEditor, prêt à être édité/exporté
+Résultat affiché dans le CanvasEditor, prêt à être édité/exporté
 ```
 
 ### 2. Voice-to-Meme (audio → transcription → meme sous-titré)
@@ -56,7 +56,7 @@ POST /api/voice/stt  →  { text: "transcription de l'audio" }
         ↓
 POST /api/ai/semantic-edit  (instruction = texte transcrit)
         ↓
-R�sultat affiché dans le CanvasEditor avec la transcription
+Résultat affiché dans le CanvasEditor avec la transcription
 ajoutée automatiquement comme bloc de texte (sous-titre)
 ```
 
@@ -164,14 +164,14 @@ des dossiers) : voir [`backend/README.md`](backend/README.md) et
 
 | # | Périmètre | Contribue à | Statut |
 |---|---|---|---|
-| 1 | Backend IA Image : analyse de contexte & génération/édition d'image | Context Reader, Voice-to-Meme, Status Remixer | ✅ Implémenté |
-| 2 | Backend IA Voix : Speech-to-Text, Text-to-Speech | Voice-to-Meme | ✅ Implémenté |
-| 3 | Mobile — Éditeur Visuel (canvas, gestes, undo/redo) | Status Remixer (composition finale) | ✅ Implémenté |
-| 4 | Backend Core (Express, Multer, Cloudinary, erreurs) | Les 3 parcours (infrastructure commune) | ✅ Squelette fonctionnel fourni |
-| 5 | Filtres & traitement d'image | Status Remixer (retouches visuelles) | ⚠️ Squelette à compléter |
-| 6 | Commandes vocales & barre de prompt | Context Reader (saisie texte), Voice-to-Meme (déclenchement) | ⚠️ Squelette à compléter |
-| 7 | Édition de texte & typographie | Status Remixer, sous-titre du Voice-to-Meme | ✅ Implémenté |
-| 8 | Navigation, écran d'accueil, import & export | Point d'entrée des 3 parcours + partage final | ⚠️ Squelette à compléter |
+| 1 | Backend IA Image : analyse de contexte & génération/édition d'image | Context Reader, Voice-to-Meme, Status Remixer |  Implémenté |
+| 2 | Backend IA Voix : Speech-to-Text, Text-to-Speech | Voice-to-Meme | Implémenté |
+| 3 | Mobile — Éditeur Visuel (canvas, gestes, undo/redo) | Status Remixer (composition finale) | Implémenté |
+| 4 | Backend Core (Express, Multer, Cloudinary, erreurs) | Les 3 parcours (infrastructure commune) | Squelette fonctionnel fourni |
+| 5 | Filtres & traitement d'image | Status Remixer (retouches visuelles) | Squelette à compléter |
+| 6 | Commandes vocales & barre de prompt | Context Reader (saisie texte), Voice-to-Meme (déclenchement) | Squelette à compléter |
+| 7 | Édition de texte & typographie | Status Remixer, sous-titre du Voice-to-Meme | Implémenté |
+| 8 | Navigation, écran d'accueil, import & export | Point d'entrée des 3 parcours + partage final | Squelette à compléter |
 
 Les fichiers marqués "Squelette à compléter" contiennent chacun :
 - Un en-tête expliquant précisément la responsabilité attendue
