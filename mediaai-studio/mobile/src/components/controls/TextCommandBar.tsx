@@ -1,50 +1,62 @@
-// components/controls/TextCommandBar.tsx
-// Membre 6 — Commandes Vocales & Barre de Prompt
-//
-// ⚠️ FICHIER SQUELETTE — à compléter par le Membre 6.
-//
-// Champ texte alternatif au micro (VoiceCommandBar) pour saisir
-// directement une instruction au clavier, ex: "ajoute des lunettes otaku".
-// Doit déclencher le même callback `onCommand` que VoiceCommandBar pour
-// rester interchangeable côté EditorScreen.
-
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { useCommand } from '../../hooks/useCommand';
 
 interface TextCommandBarProps {
-  onCommand: (instruction: string) => void;
+  currentImageUri: string | null;
+  onUpdateImage: (newUri: string) => void;
 }
 
-export default function TextCommandBar({ onCommand }: TextCommandBarProps) {
+export default function TextCommandBar({ currentImageUri, onUpdateImage }: TextCommandBarProps) {
   const [value, setValue] = useState('');
+  const { sendCommand, isProcessing, error } = useCommand(currentImageUri);
 
-  // TODO Membre 6 : peaufiner le style et la validation (ex: désactiver
-  // le bouton si le champ est vide, indicateur de chargement pendant l'appel API)
+  const handleSubmit = async () => {
+    if (!value.trim() || isProcessing) return;
 
-  function handleSubmit() {
-    if (!value.trim()) return;
-    onCommand(value.trim());
-    setValue('');
-  }
+    // Envoi de la commande texte à l'API via notre hook
+    const newImageResult = await sendCommand(value.trim());
+    if (newImageResult) {
+      onUpdateImage(newImageResult); // Met à jour l'image globale du projet
+      setValue(''); // Vide le champ après succès
+    }
+  };
 
   return (
-    <View style={styles.row}>
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: ajoute des lunettes otaku"
-        placeholderTextColor="#666"
-        value={value}
-        onChangeText={setValue}
-        onSubmitEditing={handleSubmit}
-      />
-      <TouchableOpacity style={styles.sendButton} onPress={handleSubmit}>
-        <Text style={styles.sendButtonText}>→</Text>
-      </TouchableOpacity>
+    <View style={styles.container}>
+      {error && <Text style={styles.errorText}>{error}</Text>}
+      
+      <View style={styles.row}>
+        <TextInput
+          style={styles.input}
+          placeholder="Ex: ajoute des lunettes otaku"
+          placeholderTextColor="#666"
+          value={value}
+          onChangeText={setValue}
+          editable={!isProcessing}
+          onSubmitEditing={handleSubmit}
+        />
+        
+        <TouchableOpacity 
+          style={[styles.sendButton, (!value.trim() || isProcessing) && styles.disabledButton]} 
+          onPress={handleSubmit}
+          disabled={!value.trim() || isProcessing}
+        >
+          {isProcessing ? (
+            <ActivityIndicator color="#fff" size="small" />
+          ) : (
+            <Text style={styles.sendButtonText}>➔</Text>
+          )}
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    marginVertical: 5,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -66,8 +78,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  disabledButton: {
+    backgroundColor: '#3a3a3a',
+    opacity: 0.6,
+  },
   sendButtonText: {
     color: '#fff',
     fontSize: 18,
+  },
+  errorText: {
+    color: '#FF3B30',
+    fontSize: 12,
+    marginBottom: 6,
+    textAlign: 'center',
   },
 });

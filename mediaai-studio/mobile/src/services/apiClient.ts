@@ -43,7 +43,7 @@ function buildFormData(fields: Record<string, string | { uri: string; name: stri
     if (typeof value === 'string') {
       form.append(key, value);
     } else {
-      // @ts-expect-error — la signature FormData de React Native accepte
+      // Attention: la signature FormData de React Native accepte
       // cet objet { uri, name, type }, contrairement au DOM standard.
       form.append(key, value);
     }

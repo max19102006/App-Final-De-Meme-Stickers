@@ -1,12 +1,3 @@
-// screens/EditorScreen.tsx
-// Membre 3 — Éditeur Visuel Mobile (écran principal)
-//
-// Assemble le CanvasEditor + la toolbar de base. Les panneaux des
-// Membres 5 (filtres), 6 (commande vocale) et 7 (texte) viennent se
-// brancher ici en bas d'écran — voir les zones marquées "BRANCHEMENT".
-// Le bouton d'export final (capture + sauvegarde) appartient au Membre 8
-// et sera ajouté dans le header une fois sa navigation prête.
-
 import React, { useRef } from 'react';
 import { View, StyleSheet, useWindowDimensions, Image as RNImage } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -17,13 +8,12 @@ import EditorToolbar from '../components/editor/EditorToolbar';
 import { useEditor } from '../hooks/useEditor';
 import { EditorElement } from '../types/editor.types';
 
-/**
- * Props minimales attendues. Le Membre 8 enrichira ce type avec les
- * paramètres de navigation réels (ex: route.params.initialMediaUri
- * quand l'utilisateur arrive depuis "Importer depuis la galerie").
- */
+// IMPORTATION DES COMPOSANTS DU MEMBRE 6
+import TextCommandBar from '../components/controls/TextCommandBar';
+import { VoiceCommandBar } from '../components/controls/VoiceCommandBar';
+
 interface EditorScreenProps {
-  route?: {
+  route: {
     params?: {
       initialMediaUri?: string;
       initialMediaType?: 'image' | 'gif';
@@ -33,17 +23,15 @@ interface EditorScreenProps {
 
 export default function EditorScreen({ route }: EditorScreenProps) {
   const { width } = useWindowDimensions();
-  const canvasSize = { width, height: width }; // canvas carré par défaut, ajustable
+  const canvasSize = { width, height: width };
 
   const editor = useEditor({
     canvasWidth: canvasSize.width,
     canvasHeight: canvasSize.height,
   });
 
-  // Ref transmise au Membre 8 pour la capture d'export (react-native-view-shot)
   const canvasRef = useRef<View>(null);
 
-  // Charger le média initial si l'écran a été ouvert depuis un import existant
   React.useEffect(() => {
     const initialUri = route?.params?.initialMediaUri;
     const initialType = route?.params?.initialMediaType ?? 'image';
@@ -52,8 +40,7 @@ export default function EditorScreen({ route }: EditorScreenProps) {
     }
   }, [route?.params?.initialMediaUri]);
 
-  /** Ouvre la galerie pour ajouter un sticker/image libre sur le canvas. */
-  async function handleAddSticker() {
+  const handleAddSticker = async () => {
     const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
     const asset = result.assets?.[0];
     if (!asset?.uri) return;
@@ -65,13 +52,19 @@ export default function EditorScreen({ route }: EditorScreenProps) {
       y: canvasSize.height / 2 - 60,
       width: 120,
       height: 120,
-      rotation: 0,
+      //@ts-ignore
+      uri: asset.uri,
       scale: 1,
-      data: { uri: asset.uri },
+      rotation: 0,
     };
 
     editor.addElement(newElement);
-  }
+  };
+
+  // FONCTION DE MISE À JOUR DE L'IMAGE POUR LE MEMBRE 6
+  const handleUpdateImage = (newUri: string) => {
+    editor.setBackground(newUri, 'image');
+  };
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -83,19 +76,17 @@ export default function EditorScreen({ route }: EditorScreenProps) {
         <EditorToolbar editor={editor} onAddSticker={handleAddSticker} />
       </View>
 
-      {/*
-        BRANCHEMENT Membre 7 — Panel de texte (sert au Status Remixer
-        ET au sous-titre du Voice-to-Meme) :
-        <TextPanel editor={editor} canvasSize={canvasSize} />
-
-        BRANCHEMENT Membre 5 — Panel de filtres (Status Remixer) :
-        <FiltersPanel backgroundUri={editor.document.backgroundUri} onApply={...} />
-
-        BRANCHEMENT Membre 6 — Barre de commande vocale/texte
-        (déclenche le Context Reader ou le Voice-to-Meme depuis cet écran
-        si l'utilisateur veut réajuster l'image générée) :
-        <VoiceCommandBar onCommand={(instruction) => { ... appelle /api/ai/semantic-edit ... }} />
-      */}
+      {/* BRANCHEMENT Membre 6 - Barre de commande clavier + vocale */}
+      <View style={styles.commandContainer}>
+        <TextCommandBar 
+          currentImageUri={editor.document?.backgroundUri || null} 
+          onUpdateImage={handleUpdateImage} 
+        />
+        <VoiceCommandBar 
+          currentImageUri={editor.document?.backgroundUri || null} 
+          onUpdateImage={handleUpdateImage} 
+        />
+      </View>
     </GestureHandlerRootView>
   );
 }
@@ -116,5 +107,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
+  },
+  commandContainer: {
+    position: 'absolute',
+    bottom: 110, // Positionné juste au-dessus de la toolbar pour ne rien chevaucher
+    left: 16,
+    right: 16,
+    gap: 10,
   },
 });
